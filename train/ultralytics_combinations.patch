@@ -1,0 +1,55 @@
+--- a/ultralytics/nn/modules/__init__.py
++++ b/ultralytics/nn/modules/__init__.py
+@@ -75,6 +75,7 @@
+ from .head import OBB, Classify, Detect, Pose, RTDETRDecoder, Segment, WorldDetect, v10Detect
+ from .custom_blocks import C2fFaster, GSConv, VoVGSCSP, VoVGSCSP1
+ from .custom_head import LSDECD
++from .custom_combinations import C2f_UIB, Detect_ALDH
+ from .transformer import (
+     AIFI,
+     MLP,
+@@ -89,6 +90,8 @@
+ )
+ 
+ __all__ = (
++    "C2f_UIB",
++    "Detect_ALDH",
+     "C2fFaster",
+     "GSConv",
+     "VoVGSCSP",
+--- a/ultralytics/nn/tasks.py
++++ b/ultralytics/nn/tasks.py
+@@ -65,6 +65,8 @@
+     VoVGSCSP,
+     VoVGSCSP1,
+     LSDECD,
++    C2f_UIB,
++    Detect_ALDH,
+ )
+ from ultralytics.utils import DEFAULT_CFG_DICT, DEFAULT_CFG_KEYS, LOGGER, colorstr, emojis, yaml_load
+ from ultralytics.utils.checks import check_requirements, check_suffix, check_yaml
+@@ -968,6 +970,7 @@
+ 
+         n = n_ = max(round(n * depth), 1) if n > 1 else n  # depth gain
+         if m in {
++            C2f_UIB,
+             C2fFaster,
+             GSConv,
+             VoVGSCSP,
+@@ -1017,6 +1020,7 @@
+ 
+             args = [c1, c2, *args[1:]]
+             if m in {
++                C2f_UIB,
+                 C2fFaster,
+                 VoVGSCSP,
+                 VoVGSCSP1,
+@@ -1057,7 +1061,7 @@
+             hidden_channels = args[1] if len(args) > 1 else 256
+             hidden_channels = make_divisible(min(hidden_channels, max_channels) * width, 8)
+             args = [args[0], hidden_channels, [ch[x] for x in f]]
+-        elif m in {Detect, WorldDetect, Segment, Pose, OBB, ImagePoolingAttn, v10Detect}:
++        elif m in {Detect, Detect_ALDH, WorldDetect, Segment, Pose, OBB, ImagePoolingAttn, v10Detect}:
+             args.append([ch[x] for x in f])
+             if m is Segment:
+                 args[2] = make_divisible(min(args[2], max_channels) * width, 8)

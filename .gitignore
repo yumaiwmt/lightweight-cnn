@@ -5,6 +5,7 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .venv/
+.venvs/
 venv/
 env/
 *.egg-info/
@@ -29,9 +30,14 @@ _netrc
 
 # Downloaded dataset splits (keep dataset YAML and metadata)
 /data/
-/data_processing/cone-detection-*/train/
-/data_processing/cone-detection-*/valid/
-/data_processing/cone-detection-*/test/
+/data_processing/**/train/
+/data_processing/**/valid/
+/data_processing/**/test/
+# Dataset exports can contain multi-gigabyte archives.
+/data_processing/**/*.zip
+/data_processing/**/*.tar
+/data_processing/**/*.tar.gz
+/data_processing/**/*.tgz
 *.cache
 
 # Generated data-processing reports
@@ -48,6 +54,7 @@ yolo11n-training/
 *.engine
 *.torchscript
 *.log
+/logs/
 
 # Keep lightweight RunPod notebooks, metrics, and configuration files.
 # Ignore generated images, checkpoints, archives, and W&B artifacts.

@@ -7,7 +7,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "vendor/ultralytics"
 COMMIT = "6e43d1e1e5db72afbf686dee6745669bcb124b0a"  # Ultralytics v8.3.0
-PATCH = ROOT / "train/ultralytics.patch"
+PATCHES = (
+    ROOT / "train/ultralytics.patch",
+    ROOT / "train/ultralytics_combinations.patch",
+    ROOT / "train/ultralytics_wandb.patch",
+)
 
 
 def git(*args, **kwargs):
@@ -27,11 +31,19 @@ def main():
     if actual != COMMIT:
         raise RuntimeError(f"Expected Ultralytics commit {COMMIT}, found {actual} in {SOURCE}")
 
-    # A reverse check succeeds when our patch has already been applied.
-    applied = git("apply", "--reverse", "--check", str(PATCH), capture_output=True).returncode == 0
-    if not applied:
-        git("apply", "--check", str(PATCH), check=True)
-        git("apply", str(PATCH), check=True)
+    # Check in reverse order: the combinations patch builds on the original patch.
+    applied = {
+        patch: git("apply", "--reverse", "--check", str(patch), capture_output=True).returncode == 0
+        for patch in reversed(PATCHES)
+    }
+    # The supplemental patch changes context used by the original reverse check.
+    # Its presence implies that the original patch was already applied.
+    if applied[ROOT / "train/ultralytics_combinations.patch"]:
+        applied[PATCHES[0]] = True
+    for patch in PATCHES:
+        if not applied[patch]:
+            git("apply", "--check", str(patch), check=True)
+            git("apply", str(patch), check=True)
 
     modules = SOURCE / "ultralytics/nn/modules"
     for path in (ROOT / "train/custom_modules").glob("*.py"):

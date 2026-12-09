@@ -1,0 +1,46 @@
+# Shared settings for M5 and M6. The launcher supplies the model YAML.
+# Paths are relative to the repository root unless absolute.
+task: detect
+data: data/cones/data.yaml
+project: runs/m5_m6
+epochs: 500
+patience: 100
+imgsz: 960
+batch: 80 # Fixed batch size for both models; verify GPU memory use on each Pod.
+device: 0
+workers: 4
+cache: false # Avoid caching the full 2880px source dataset in RAM.
+pretrained: false # Both architectures start from scratch.
+seed: 0
+deterministic: true
+optimizer: SGD
+lr0: 0.01
+lrf: 0.01
+momentum: 0.937
+weight_decay: 0.0005
+warmup_epochs: 3.0
+warmup_momentum: 0.8
+warmup_bias_lr: 0.1
+box: 7.5
+cls: 0.5
+dfl: 1.5
+nbs: 64
+hsv_h: 0.015
+hsv_s: 0.7
+hsv_v: 0.4
+degrees: 0.0
+translate: 0.1
+scale: 0.5
+shear: 0.0
+perspective: 0.0
+flipud: 0.0
+fliplr: 0.5
+mosaic: 1.0
+mixup: 0.0
+copy_paste: 0.0
+rect: false
+close_mosaic: 10
+val: true
+save: true
+plots: true
+resume: false

@@ -1,0 +1,23 @@
+diff --git a/ultralytics/utils/callbacks/wb.py b/ultralytics/utils/callbacks/wb.py
+--- a/ultralytics/utils/callbacks/wb.py
++++ b/ultralytics/utils/callbacks/wb.py
+@@ -1,6 +1,6 @@
+ # Ultralytics YOLO 🚀, AGPL-3.0 license
+ 
+-from ultralytics.utils import SETTINGS, TESTS_RUNNING
++from ultralytics.utils import LOGGER, SETTINGS, TESTS_RUNNING
+ from ultralytics.utils.torch_utils import model_info_for_loggers
+ 
+ try:
+@@ -77,6 +77,11 @@
+     """
+     import numpy as np
+ 
++    # Precision-recall samples are absent when detection validation uses plots=False.
++    if not np.size(x) or not np.size(y):
++        LOGGER.warning(f"W&B: skipping {title}: curve data is unavailable (for example, plots=False).")
++        return
++
+     # Create new x
+     if names is None:
+         names = []

@@ -37,6 +37,18 @@ the accompanying AGPL-3.0 license when redistributing the code.
 - The parser supplies channel counts, block repetitions, and scaled LSDECD
   hidden channels. `[nc, 256]` becomes 64 hidden channels at nano width 0.25.
 - Explicit YAML `scale: n` is preserved when filenames do not encode a scale.
+- `custom_combinations.py` makes the project's existing `custom_modules/uib.py`
+  and `custom_modules/aldh.py` adaptations available directly in model YAMLs.
+  `C2f_UIB` replaces only the internal C2f bottlenecks, using the same ExtraDW-
+  inspired UIB operations and expansion ratio 2. `Detect_ALDH` subclasses
+  `Detect` and supplies the same asymmetric regression/classification branches
+  as `modify_m4`; the framework initializes strides and prediction biases after
+  the branches are constructed. These are project adaptations, not claimed
+  reproductions of a full MobileNetV4 backbone or an external ALDH implementation.
+- M5 preserves M2's backbone and M3's exact neck (including its C2f block at
+  layer 18). M6 preserves M2's backbone and M4's neck/detection head. Neither
+  uses the runtime mutation trainers in the top-level `custom_modules/` folder;
+  YAML construction also works when Ultralytics rebuilds models for training.
 - The patch restores the original YOLOv8 classification branch from
   [Ultralytics v8.2.103](https://github.com/ultralytics/ultralytics/blob/v8.2.103/ultralytics/nn/modules/head.py),
   using two standard convolutions rather than the v8.3.0 depthwise branch.
@@ -45,7 +57,8 @@ the accompanying AGPL-3.0 license when redistributing the code.
 ## Reproducible setup
 
 `train/setup_ultralytics.py` checks out the pinned framework, applies
-`train/ultralytics.patch`, and copies these three Python modules into it. The
+`train/ultralytics.patch`, `train/ultralytics_combinations.patch`, and
+`train/ultralytics_wandb.patch`, then copies these Python modules into it. The
 generated `vendor/` directory is ignored by the parent repository. Keep the
 setup script, patch, these sources, and license in version control; a fresh
 RunPod can recreate the modified framework without copying a nested Git checkout.
@@ -53,3 +66,10 @@ RunPod can recreate the modified framework without copying a nested Git checkout
 The setup command can be rerun after editing these modules. It refreshes the
 copied files and does not apply the patch twice. Restart an active notebook
 kernel after changing imported code.
+
+The W&B patch skips unavailable curve arrays. In v8.3.0, `plots: false`
+leaves the precision-recall sample array empty; W&B's end-of-training callback
+otherwise tries to interpolate its mean after saving the model artifact.
+Available curves, scalar metrics, and checkpoint logging are preserved.
+Run `python train/test_wandb_callback.py` to check this path without training
+or contacting W&B.

@@ -1,0 +1,14 @@
+# Snapshot of data_processing/.../random_subset_manifest.json (seed 42).
+# The new dataset replaces only the 678-image test portion of these 7,000 images.
+reference_images_per_split:
+  train: 4967
+  val: 1355
+  test: 678
+names:
+  0: blue_cone
+  1: large_orange_cone
+  2: orange_cone
+  3: yellow_cone
+# Match the working-copy cleanup and preprocessing in data_processing.ipynb.
+exclude_image_classes: [unknown_cone]
+letterbox_size: 2880

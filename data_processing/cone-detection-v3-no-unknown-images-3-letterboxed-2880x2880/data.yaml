@@ -1,0 +1,10 @@
+path: C:\Users\yumai\lightweight-cnn\data_processing\cone-detection-v3-no-unknown-images-3-letterboxed-2880x2880
+nc: 4
+names:
+  0: blue_cone
+  1: large_orange_cone
+  2: orange_cone
+  3: yellow_cone
+train: train/images
+val: valid/images
+test: test/images
